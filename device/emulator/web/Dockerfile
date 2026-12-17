@@ -109,7 +109,7 @@ COPY homepage/src ./src
 RUN npm run build
 
 # ------ Stage 5: nginx serving all three apps from one document root. ------
-FROM nginx:1.31-alpine-slim AS runtime
+FROM cgr.dev/chainguard/nginx:latest AS runtime
 
 COPY device/emulator/web/nginx.conf /etc/nginx/conf.d/default.conf
 
@@ -119,4 +119,3 @@ COPY --from=emulator-builder /app/dist/ /usr/share/nginx/html/emulator/
 
 EXPOSE 4173
 
-CMD ["nginx", "-g", "daemon off;"]
