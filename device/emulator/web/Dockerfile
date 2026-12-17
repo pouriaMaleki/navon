@@ -111,6 +111,11 @@ RUN npm run build
 # ------ Stage 5: nginx serving all three apps from one document root. ------
 FROM cgr.dev/chainguard/nginx:latest AS runtime
 
+# Static busybox for the container healthcheck. Chainguard's nginx image is
+# distroless (no shell, no wget), so the compose healthcheck calls the busybox
+# wget applet directly (see compose.yaml).
+COPY --from=busybox:1.38 /bin/busybox /usr/local/bin/busybox
+
 COPY device/emulator/web/nginx.conf /etc/nginx/conf.d/default.conf
 
 COPY --from=homepage-builder /app/dist/ /usr/share/nginx/html/
@@ -118,4 +123,3 @@ COPY --from=companion-builder /app/dist/ /usr/share/nginx/html/app/
 COPY --from=emulator-builder /app/dist/ /usr/share/nginx/html/emulator/
 
 EXPOSE 4173
-
