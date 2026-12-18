@@ -14,11 +14,20 @@ services:
       - "0.0.0.0:${EMULATOR_PORT:-4173}:4173"
     restart: unless-stopped
     healthcheck:
-      # nginx:alpine ships busybox wget; probe all three roots so a broken
-      # base-path build is visible to the orchestrator.
+      # Probe all three roots. The runtime base (Chainguard nginx) is
+      # distroless, so we ship a static busybox and call its wget applet
+      # directly. Note: busybox wget fails on connection errors but not on
+      # HTTP 404s, so this checks "nginx is up and serving", not route content.
       test:
-        - CMD-SHELL
-        - wget -q -O /dev/null http://127.0.0.1:4173/ && wget -q -O /dev/null http://127.0.0.1:4173/app/ && wget -q -O /dev/null http://127.0.0.1:4173/emulator/
+        - CMD
+        - /usr/local/bin/busybox
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:4173/
+        - http://127.0.0.1:4173/app/
+        - http://127.0.0.1:4173/emulator/
       interval: 30s
       timeout: 5s
       retries: 5
