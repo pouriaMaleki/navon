@@ -1,11 +1,12 @@
 services:
-  # One container, one port, three apps:
-  #   /            -> homepage (React + CSS Modules marketing site)
+  # One container, one port, two apps + the API proxy:
+  #   /            -> homepage (Astro marketing site)
   #   /app/        -> companion-web (Vite build, OSM-tiled planner)
-  #   /emulator/   -> emulator-web (Vite + render-core WASM)
-  #   /api/        -> hsl-proxy (Digitransit HSL routing proxy)
-  # Service name stays `emulator-web` so existing edge routing (e.g. navon.bike)
-  # keeps working without any upstream changes.
+  #   /api/        -> hsl-proxy (Digitransit HSL routing proxy, separate container)
+  # The browser emulator is dev-only and is no longer served publicly.
+  # Service name stays `emulator-web` so the home-infra inventory (which tracks
+  # `esp32-map-emulator-web-1`) and the edge routing to 10.10.0.2:4173 keep
+  # working without any upstream changes.
   emulator-web:
     build:
       context: .
@@ -14,7 +15,7 @@ services:
       - "0.0.0.0:${EMULATOR_PORT:-4173}:4173"
     restart: unless-stopped
     healthcheck:
-      # Probe all three roots. The runtime base (Chainguard nginx) is
+      # Probe the two served roots. The runtime base (Chainguard nginx) is
       # distroless, so we ship a static busybox and call its wget applet
       # directly. Note: busybox wget fails on connection errors but not on
       # HTTP 404s, so this checks "nginx is up and serving", not route content.
@@ -27,7 +28,6 @@ services:
         - /dev/null
         - http://127.0.0.1:4173/
         - http://127.0.0.1:4173/app/
-        - http://127.0.0.1:4173/emulator/
       interval: 30s
       timeout: 5s
       retries: 5

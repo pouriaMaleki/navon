@@ -125,7 +125,8 @@ A set of native mobile and web applications to make or import routes, and get na
 - Rust workspace dependencies must pass repository vulnerability scanning through the root workspace lockfile.
 - Emulator web dependencies must pass repository vulnerability scanning through `device/emulator/web/package-lock.json`.
 - Companion web dependencies must pass repository vulnerability scanning through `companion-apps/web/package-lock.json`.
-- `device/emulator/web/package-lock.json` and `companion-apps/web/package-lock.json` are the canonical JavaScript lockfiles for repository security automation; any additional JS lockfiles must not become the sole source of dependency truth.
+- Homepage dependencies must pass repository vulnerability scanning through `homepage/package-lock.json`.
+- `device/emulator/web/package-lock.json`, `companion-apps/web/package-lock.json`, and `homepage/package-lock.json` are the canonical JavaScript lockfiles for repository security automation; any additional JS lockfiles must not become the sole source of dependency truth.
 - Android companion dependencies must be published into GitHub dependency tracking so repository security advisories and dependency review can cover that subtree.
 - Android companion builds must use the committed Gradle Wrapper and repository-owned dependency verification metadata instead of relying on ad-hoc machine-wide Gradle installs.
 - iOS companion dependency managers must not be introduced without adding repository CVE coverage in CI during the same change.
@@ -148,7 +149,7 @@ A set of native mobile and web applications to make or import routes, and get na
   - `companion-apps/web/` — React + MobX + MapLibre on OSM tiles, browser Geolocation, no BLE (phone-guidance only).
     All three share the same product surface, the same `companion.*` persistence keys, and the same RoutePackage contracts; see [`companion-app-architecture.md`](./companion-app-architecture.md) for the detailed architecture.
 - iOS phone-guidance Live Activities show route status plus a MapKit snapshot of the active route ahead. Snapshot version stamps are route-scoped so settings toggles can reuse a valid current snapshot, while route changes and route end clear stale map images.
-- Production deployment co-hosts `companion-apps/web` and `device/emulator/web` in a single nginx container (companion at `/`, emulator at `/emulator/`) so edge routing remains a single service.
+- Production deployment co-hosts `homepage` and `companion-apps/web` in a single nginx container (homepage at `/`, companion at `/app/`, HSL proxy at `/api/`) so edge routing remains a single service. The browser emulator is dev-only and is not built into or served from the public image.
 
 ## Supporting References
 

@@ -29,7 +29,7 @@
     "@types/node": "25.8.0",
     "@types/react": "19.1.12",
     "@types/react-dom": "19.1.9",
-    "jsdom": "25.0.1",
+    "jsdom": "28.1.0",
     "typescript": "5.8.3",
     "vite": "6.4.6",
     "vitest": "4.1.12"

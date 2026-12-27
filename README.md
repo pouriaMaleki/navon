@@ -17,7 +17,7 @@ Main features of this application is:
 ## Demo
 
 - Web version of the app (There might be issues with background locations, due to OS limitations): <https://navon.bike/app>
-- ESP32 Web Emulator: <https://navon.bike/emulator>
+- ESP32 Web Emulator (local dev only, not served publicly): `cargo xtask emu`
 - iOS app: `companion-apps/ios/`
 - Android app: `companion-apps/android/`
 
@@ -72,11 +72,14 @@ Companion projects:
 
 ## Docker Compose
 
-`compose.yaml` serves both apps from one container:
+`compose.yaml` serves the public site from one container:
 
-- `/` -> companion web
+- `/` -> homepage (marketing site)
+- `/app/` -> companion web
 - `/api/` -> hsl-proxy (Digitransit routing proxy)
-- `/emulator/` -> emulator
+
+The browser emulator is not part of the public image; run it locally with
+`cargo xtask emu`.
 
 Commands:
 
